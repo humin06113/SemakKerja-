@@ -120,6 +120,10 @@ Stop contact, don't send more money, and call **997** and your bank immediately.
 
 SemakKerja is an informational tool, not legal or financial advice. A low score is not a guarantee that an offer is genuine, and a high score is not proof that it is a scam. Always verify an employer through official channels.
 
+## AI Tools
+
+Claude Gemini Codex
+
 ## License
 
 No license has been chosen yet. Add one (for example MIT) before publishing.
