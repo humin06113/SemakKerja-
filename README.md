@@ -4,15 +4,16 @@ A browser extension that helps Malaysians spot fake job offers. Highlight a job 
 
 *Semak kerja* is Malay for "check the job".
 
-> **Status:** prototype (v0.5.1). It checks wording and context only. It cannot tell you whether a company is real, so treat the result as a prompt to verify, not a verdict.
+> **Status:** prototype (v0.6.0). It checks wording and context only. It cannot tell you whether a company is real, so treat the result as a prompt to verify, not a verdict.
 
 ## Why an extension and not a form
 
-Nobody wants to copy and paste a job ad into a form. The extension works where the person is already reading: select the text, click the icon, get the result. The same engine can also power a web page.
+Nobody wants to copy and paste a job ad into a form. The extension works where the person is already reading: click the icon, get the result. On supported sites the icon is already next to the job title, so there is nothing to select. On every other site you highlight the text instead. The same engine can also power a web page.
 
 ## Features
 
-- **Highlight to check.** A round shield button appears beside the end of your selection, like Grammarly. A small coloured dot previews the result: grey (nothing found), amber (some warning signs), red (high risk).
+- **One-click check on supported sites.** On JobStreet, a small shield icon sits right after the job title. Click it and the extension reads the whole job ad (title, company, pay, location and description) and leaves out the job list and "similar jobs" sections. The result panel opens beside the ad, over the job list, so the ad stays readable. A coloured dot on the icon previews the result.
+- **Highlight to check (any site).** A round shield button appears beside the end of your selection, like Grammarly. A small coloured dot previews the result: grey (nothing found), amber (some warning signs), red (high risk).
 - **Other ways in.** Right-click the selection and choose "Check with SemakKerja", click the toolbar icon, or press `Alt+Shift+S`. With nothing selected, the toolbar icon and shortcut open a paste box that works on any site.
 - **A score and a verdict.** A 0-100 score with a verdict: Some warning signs (15+), Suspicious (40+), High risk (70+).
 - **Reasons you can read.** Each warning shows a High or Medium label, a one-line explanation and the exact words that triggered it.
@@ -75,7 +76,7 @@ semakkerja-extension/
   manifest.json   Manifest V3: permissions, content scripts, shortcut
   engine.js       Wording rules, link checks, scoring and verdict levels
   analyze.js      Pay, currency, employer, account age and location checks
-  content.js      The icon, the result panel and page-age detection
+  content.js      Highlight button, site adapters (inline icon), result panel, page-age detection
   background.js   Right-click menu, toolbar icon and keyboard shortcut
   icons/          16, 48 and 128 px icons
 ```
@@ -84,6 +85,7 @@ Load order matters: `engine.js`, then `analyze.js`, then `content.js` (set in `m
 
 ## Customising
 
+- To support another site, add an adapter to the `ADAPTERS` list in `content.js`. It needs a `match(hostname)` function and a `find()` function that returns `{anchor, container}` pairs: the element to put the icon in, and the element whose text is scanned.
 - To change or add a rule, edit the `TR` list in `engine.js`. Each rule has an `id`, label, weight `w`, severity, a regex `src` (case-insensitive), an optional case-sensitive regex `cs` and an explanation.
 - To change the minimum score for hard-stop rules, edit `FLOOR` in `engine.js`.
 - To change pay bands or exchange rates, edit `BANDS` and `RATES` in `analyze.js`.
@@ -97,18 +99,19 @@ After any change, click the reload icon on the extension's card in `chrome://ext
 - **Rules are regex-based.** Real job ads can trigger them (a genuine role that mentions WhatsApp or "urgent"), and scammers can reword around them. For example, "no registration fee" currently still counts as a fee mention.
 - **Pay bands and exchange rates are hard-coded rough guides**, not market data, and may be out of date.
 - **Account age** is only detected when the site shows it, and Facebook and LinkedIn often hide it.
+- **The one-click icon currently supports JobStreet only.** It relies on JobStreet's `data-automation` attributes and has been tested on a mock page, not yet against live JobStreet, so selectors may need adjusting. Facebook and LinkedIn need their own adapters; until then, highlight the post text. If the icon doesn't appear on JobStreet, highlighting still works.
 - **Desktop browsers only.** Chrome extensions don't run in most mobile apps, where many victims see these offers.
 - **Not yet covered by an automated test suite.**
 
 ## Ideas for later
 
+- One-click icon adapters for Facebook (next to the poster's name) and LinkedIn, with "See more" expanded and comments left out.
 - Show detected company name, SSM number, phone and bank account with copy buttons and one-click links to SSM and Semak Mule.
 - Recognise a company email domain as a hint for employer identification, with a prompt to verify it.
 - Skip negated phrases such as "no registration fee".
 - Chinese and Bahasa Malaysia interface and Chinese scam keywords (for Xiaohongshu).
 - "Copy summary" and "Wrong result?" buttons.
-- Anchor or drag the panel so it doesn't cover the ad.
-- Limit the icon to job-like text, with a pause-on-this-site option.
+- Limit the highlight button to job-like text, with a pause-on-this-site option.
 - A web page or PWA with a Share Target for phones.
 - Unit tests with sample texts and the expected verdict band for each.
 
@@ -119,10 +122,6 @@ Stop contact, don't send more money, and call **997** and your bank immediately.
 ## Disclaimer
 
 SemakKerja is an informational tool, not legal or financial advice. A low score is not a guarantee that an offer is genuine, and a high score is not proof that it is a scam. Always verify an employer through official channels.
-
-## AI Tools
-
-Claude Gemini Codex
 
 ## License
 
